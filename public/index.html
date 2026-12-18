@@ -1550,13 +1550,25 @@
       const sectorId = Number(document.getElementById("adminSectorSelect").value);
       const locais = locaisPorSetor[sectorId] || [];
       document.getElementById("adminLocaisCount").textContent = `${locais.filter(l => l.ativo).length}/${locais.length} ativos`;
-      document.getElementById("adminLocaisList").innerHTML = locais.map((l, idx) => `
+      const listEl = document.getElementById("adminLocaisList");
+      if (locais.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state" style="padding:28px 16px;">
+            <div class="empty-state-title">Nenhum local cadastrado neste setor</div>
+            <div class="empty-state-desc">Cadastre os locais oficiais da unidade ao lado para disponibilizá-los no registro de ocorrências.</div>
+          </div>`;
+        return;
+      }
+      listEl.innerHTML = locais.map((l, idx) => `
         <div class="inset-panel row-between">
-          <div class="row" style="gap:8px;">
+          <div class="row" style="gap:8px;min-width:0;">
             <span class="status-dot ${l.ativo ? "online" : "offline"}"></span>
-            <span style="font-size:13px;font-weight:500;${l.ativo ? "" : "text-decoration:line-through;color:var(--text-muted);"}">${l.nome}</span>
+            <span class="truncate" style="font-size:13px;font-weight:500;${l.ativo ? "" : "text-decoration:line-through;color:var(--text-muted);"}">${l.nome}</span>
           </div>
-          <button type="button" onclick="toggleAdminLocal(${sectorId}, ${idx})" class="btn btn-secondary btn-sm">${l.ativo ? "Desativar" : "Reativar"}</button>
+          <div class="row" style="gap:6px;flex-shrink:0;">
+            <button type="button" onclick="toggleAdminLocal(${sectorId}, ${idx})" class="btn btn-secondary btn-sm">${l.ativo ? "Desativar" : "Reativar"}</button>
+            <button type="button" onclick="removeAdminLocal(${sectorId}, ${idx})" class="btn btn-ghost btn-sm" style="color:var(--danger-text);">Excluir</button>
+          </div>
         </div>
       `).join("");
     }
@@ -1566,6 +1578,7 @@
       const input = document.getElementById("adminNewLocalName");
       const nome = input.value.trim();
       if (!nome) return;
+      if (!locaisPorSetor[sectorId]) locaisPorSetor[sectorId] = [];
       locaisPorSetor[sectorId].push({ id: `loc-${sectorId}-${Date.now()}`, nome, ativo: true });
       input.value = "";
       savePersistedState();
@@ -1575,6 +1588,13 @@
 
     function toggleAdminLocal(sectorId, idx) {
       locaisPorSetor[sectorId][idx].ativo = !locaisPorSetor[sectorId][idx].ativo;
+      savePersistedState();
+      renderAdminLocais();
+      if (sectorId === activeSectorId) populateMobileLocaisDropdown();
+    }
+
+    function removeAdminLocal(sectorId, idx) {
+      locaisPorSetor[sectorId].splice(idx, 1);
       savePersistedState();
       renderAdminLocais();
       if (sectorId === activeSectorId) populateMobileLocaisDropdown();

@@ -73,7 +73,7 @@
       {
         id: 1,
         nome: "1. Setor Logístico (Transportadoras e Centros de Distribuição)",
-        locaisPadrao: ["Portaria Rodoviária / Balança", "Doca 02 - Recebimento", "Armazém Central - Rua B", "Pátio de Carretas"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto ou violação de carga/mercadoria em doca ou armazém",
@@ -104,7 +104,7 @@
       {
         id: 2,
         nome: "2. Setor Administrativo (Escritórios e Sedes Corporativas)",
-        locaisPadrao: ["Recepção Principal / Catracas", "5º Andar - Diretoria & TI", "Estacionamento Subsolo G1", "Sala de Correspondência / Malotes"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto de equipamentos de TI (notebooks, periféricos, celulares corporativos)"
@@ -127,7 +127,7 @@
       {
         id: 3,
         nome: "3. Setor Industrial (Fábricas, Usinas e Estações de Tratamento)",
-        locaisPadrao: ["Linha de Produção Asséptica 01", "Subestação Elétrica / Caldeira", "Estação de Tratamento (ETA/ETE)", "Portaria Industrial de Insumos"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto de cabos de cobre, matéria-prima, insumos ou ferramental",
@@ -153,7 +153,7 @@
       {
         id: 4,
         nome: "4. Setor Tecnológico (Data Centers e Hubs de TI)",
-        locaisPadrao: ["Sala Cofre Principal - Hall A", "Gaiola de Colocation 04", "Eclusa Biométrica de Acesso", "Sala de UPS / Banco de Baterias", "Almoxarifado de Equipamentos Ópticos"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto de componentes físicos de servidores (HDDs, memórias, placas, cabos)",
@@ -179,7 +179,7 @@
       {
         id: 5,
         nome: "5. Setor Varejista (Lojas, Atacarejos e Supermercados)",
-        locaisPadrao: ["Salão de Vendas - Corredor Central", "Frente de Caixa (PDVs)", "Estoque de Alto Valor (Eletrônicos/Bebidas)", "Doca de Recebimento de Mercadorias"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto externo por cliente no salão de vendas (Shoplifting)",
@@ -210,7 +210,7 @@
       {
         id: 6,
         nome: "6. Setor Recreativo (Clubes, Parques, Arenas e Estádios)",
-        locaisPadrao: ["Catracas de Bilheteria Norte", "Arquibancada Setor Sul", "Parque Aquático / Piscina Olímpica", "Vestiários e Guarda-Volumes"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto em guarda-volumes, vestiários ou armários de sócios/frequentadores",
@@ -241,7 +241,7 @@
       {
         id: 7,
         nome: "7. Setor Agropecuarista (Fazendas, Usinas Agrícolas e Silos)",
-        locaisPadrao: ["Curral / Galpão de Ordenha Leiteira", "Silo de Grãos Principal", "Galpão de Defensivos Agrícolas", "Porteira Leste - Estrada Interna"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto ou roubo de defensivos agrícolas, sementes ou fertilizantes",
@@ -272,7 +272,7 @@
       {
         id: 8,
         nome: "8. Setor Extrativista (Mineração, Siderurgia de Base e Florestal)",
-        locaisPadrao: ["Perímetro da Mata / Cava da Pedreira", "Zona de Detonação (Desmonte)", "Paiol de Explosivos", "Barragem de Contenção Setor 2"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto ou desvio de minério concentrado, cargas de madeira ou explosivos",
@@ -299,7 +299,7 @@
       {
         id: 9,
         nome: "9. Setor Hospitalar (Hospitais, Clínicas e Laboratórios)",
-        locaisPadrao: ["Recepção Pronto-Socorro / Rampa", "Farmácia Central de Psicotrópicos", "Maternidade / Berçário 2º Andar", "UTI Adulto / Centro Cirúrgico"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto ou desvio de medicamentos controlados (psicotrópicos/opioides) ou insumos",
@@ -331,7 +331,7 @@
       {
         id: 10,
         nome: "10. Setor Educacional (Escolas, Universidades e Campus)",
-        locaisPadrao: ["Portaria Escolar Principal", "Bloco Didático C - Salas de Aula", "Laboratório Químico / Físico", "Quadra Poliesportiva"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto de equipamentos de laboratório, projetores, computadores ou acervo de biblioteca",
@@ -360,7 +360,7 @@
       {
         id: 11,
         nome: "11. Setor Multicomercial (Shopping Centers, Galerias e Centros Empresariais)",
-        locaisPadrao: ["Praça de Alimentação - Piso L3", "Estacionamento Coberto G2", "Corredor de Joalherias - Piso L1", "Docas e Corredores Técnicos"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto de veículo, módulo, estepe ou pertences no interior de veículo no estacionamento",
@@ -395,7 +395,7 @@
       {
         id: 12,
         nome: "12. Setor Aeroportuário (Aeroportos, Terminais de Carga Aérea e Heliportos)",
-        locaisPadrao: ["Canal de Inspeção Raio-X (ARS)", "Pátio de Manobras / Rampa 04", "Terminal de Cargas (TECA)", "Portão de Embarque B12"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Violação ou furto de bagagem despachada (rampa/triagem) ou de mão",
@@ -429,7 +429,7 @@
       {
         id: 13,
         nome: "13. Setor Rodoferroviário (Rodovias, Ferrovias, Metrôs e Terminais)",
-        locaisPadrao: ["Plataforma Central - Linha 1", "Passagem em Nível (PN) Km 42", "Praça de Pedágio Sul", "Pátio de Manobras Ferroviário"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto de cabos de cobre, sinalização, baterias ou fibra óptica ao longo da via",
@@ -466,7 +466,7 @@
       {
         id: 14,
         nome: "14. Setor Residencial (Condomínios Horizontais e Verticais)",
-        locaisPadrao: ["Portaria de Pedestres / Clausura", "Portão de Veículos & Garagem G1", "Bloco B - Áreas Comuns", "Salão de Festas & Churrasqueira"],
+        locaisPadrao: [],
         especificos: {
           1: [
             "Furto ou invasão no interior de unidade autônoma (casa ou apartamento)",
@@ -587,7 +587,7 @@
     STORAGE_KEYS: {
       DB: "fiio_shared_ocorrencias_db",
       QUEUE: "fiio_shared_offline_queue",
-      LOCAIS: "fiio_shared_locais_por_setor",
+      LOCAIS: "fiio_locais_por_setor_v2",
       AGENT: "fiio_agent_profile",
       BYODB_URL: "fiio_byodb_supabase_url",
       BYODB_KEY: "fiio_byodb_supabase_anon_key"
