@@ -182,16 +182,18 @@ export function createFiioServer() {
       }
 
       const hashIntegridade = computeIntegrityHash(body);
+      const year = new Date().getFullYear();
+      const seq = String(state.ocorrencias.length + 1).padStart(4, "0");
       const nova = {
         id: `ocr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        protocolo: body.protocolo || `FIIO-2026-${1000 + state.ocorrencias.length + 1}`,
+        protocolo: body.protocolo || `FIIO-${year}-${seq}`,
         agenteId: body.agenteId || userIdHeader,
-        unidadeId: body.unidadeId || "uni-sabesp-eta",
-        setorId: Number(body.setorId || 3),
-        setorNome: body.setorNome || "3. Setor Industrial",
+        unidadeId: body.unidadeId || null,
+        setorId: Number(body.setorId || 1),
+        setorNome: body.setorNome || "",
         localNome: body.localNome,
-        categoriaId: Number(body.categoriaId || 4),
-        categoriaNuclear: body.categoriaNuclear || "4. Inconformidades Procedimentais e Operacionais",
+        categoriaId: Number(body.categoriaId || 1),
+        categoriaNuclear: body.categoriaNuclear || "",
         origemOpcao: body.origemOpcao || "NUCLEAR",
         opcaoEspecifica: body.opcaoEspecifica,
         descricao: body.descricao,

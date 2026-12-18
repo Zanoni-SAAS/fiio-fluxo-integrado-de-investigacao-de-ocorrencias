@@ -68,14 +68,14 @@ Um mesmo cliente pode possuir unidades operacionais em setores distintos (ex.: *
 - `src/domain/taxonomy.mjs`: Motor da matriz de taxonomia, resolução Multi-Unidade, cálculo SHA-256 e validação de imutabilidade do relato inicial.
 - `src/auditMiddleware.mjs`: Extração de contexto (GPS, IP, Dispositivo) e logger imutável (`fn_registrar_acesso_ocorrencia` e alias `fn_log_occurrence_access`).
 - `src/server/apiServer.mjs`: Servidor REST API e PWA do FIIO.
-- `public/index.html`: Aplicativo Web/PWA interativo unificado (App Mobile 3 Passos com compressão Canvas + Central de Apuração + Painel Situacional + Configuração BYODB).
-- `tests/domain.test.mjs`: Suíte de 11 testes automatizados validando toda a matriz, cadeia de custódia, imutabilidade de `conclusao_agente` e script BYODB.
+- `public/index.html`: Aplicativo Web/PWA unificado (Registro em 3 Passos com compressão Canvas + Central de Apuração + Painel Situacional + Configuração BYODB).
+- `public/app.html`: Interface Mobile PWA em tela cheia (`100dvh`) com captura de GPS real e câmera traseira.
 
 ---
 
-## 🚀 Execução de Testes
+## 🚀 Execução Local
 
 ```bash
-# Executar suíte de testes automatizados (Node.js Test Runner)
-npm test
+# Iniciar servidor REST API + PWA local
+npm start
 ```

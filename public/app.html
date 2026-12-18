@@ -101,19 +101,18 @@
     <!-- PASSO 1: IDENTIFICAÇÃO, POSTO/UNIDADE, LOCAL FIXO E GPS NATIVO      -->
     <!-- =================================================================== -->
     <section id="mobile-step-1" class="space-y-4">
-      <!-- Agent PIN Card -->
+      <!-- Agent Identification Card -->
       <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <span class="text-[11px] text-[var(--muted-foreground)] block">Vigilante Autenticado em Turno</span>
-            <span id="loggedAgentLabel" class="text-xs font-bold text-emerald-400">Vigilante Carlos Eduardo • PIN #4829</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input type="tel" inputmode="numeric" id="pinQuickInput" maxlength="4" placeholder="PIN" class="w-16 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs font-mono text-center" />
-            <button type="button" onclick="authenticateMobilePin()" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-semibold">
-              Trocar
-            </button>
-          </div>
+        <div>
+          <span class="text-[11px] text-[var(--muted-foreground)] block">Agente em Turno (Identificação)</span>
+          <span id="loggedAgentLabel" class="text-xs font-bold text-[var(--muted-foreground)]">Não identificado</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <input type="text" id="agentNameInput" placeholder="Nome do Agente" class="flex-1 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs" />
+          <input type="text" id="pinQuickInput" maxlength="10" placeholder="Matrícula/PIN" class="w-24 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-xs font-mono text-center" />
+          <button type="button" onclick="authenticateMobilePin()" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-semibold shrink-0">
+            Salvar
+          </button>
         </div>
       </div>
 
@@ -147,7 +146,7 @@
             <span id="gpsAccuracyBadge" class="text-[11px] font-mono text-emerald-400">Aguardando GPS...</span>
           </div>
           <div class="flex items-center gap-2">
-            <input type="text" id="formGpsInput" readonly value="-23.550520, -46.633308" class="flex-1 bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs font-mono" />
+            <input type="text" id="formGpsInput" readonly value="" placeholder="Clique em Obter GPS Real" class="flex-1 bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs font-mono" />
             <button type="button" onclick="captureRealDeviceGps()" id="btnCaptureGps" class="px-3 py-2.5 rounded-xl bg-[var(--primary)] text-white text-xs font-bold shrink-0 flex items-center gap-1 shadow active:scale-95 transition">
               <span>📍</span>
               <span>Obter GPS Real</span>
@@ -537,11 +536,12 @@
     const SHARED_DB_KEY = "fiio_shared_ocorrencias_db";
     const SHARED_QUEUE_KEY = "fiio_shared_offline_queue";
     const SHARED_LOCAIS_KEY = "fiio_shared_locais_por_setor";
+    const AGENT_PROFILE_KEY = "fiio_agent_profile";
 
-    let activeSectorId = 3;
-    let selectedCategoryId = 5;
+    let activeSectorId = 1;
+    let selectedCategoryId = 1;
     let selectedOption = {
-      titulo: CATEGORIAS_NUCLEARES[4].nucleares[1],
+      titulo: CATEGORIAS_NUCLEARES[0].nucleares[0],
       origem: "NUCLEAR"
     };
     let currentEvidences = [];
@@ -549,6 +549,21 @@
     let locaisPorSetor = {};
     let ocorrenciasDB = [];
     let offlineQueue = [];
+    let activeAgentProfile = { nome: "", matricula: "" };
+
+    function renderAgentProfileLabel() {
+      const label = document.getElementById("loggedAgentLabel");
+      if (!label) return;
+      if (activeAgentProfile.nome || activeAgentProfile.matricula) {
+        const nome = activeAgentProfile.nome || "Agente";
+        const mat = activeAgentProfile.matricula ? ` • Matrícula/PIN #${activeAgentProfile.matricula}` : "";
+        label.textContent = `${nome}${mat}`;
+        label.className = "text-xs font-bold text-emerald-400";
+      } else {
+        label.textContent = "Não identificado";
+        label.className = "text-xs font-bold text-[var(--muted-foreground)]";
+      }
+    }
 
     function getSectorById(id) {
       return SETORES.find(s => s.id === Number(id)) || SETORES[0];
@@ -598,6 +613,13 @@
         if (savedDb) ocorrenciasDB = JSON.parse(savedDb);
         const savedQueue = localStorage.getItem(SHARED_QUEUE_KEY);
         if (savedQueue) offlineQueue = JSON.parse(savedQueue);
+        const savedAgent = localStorage.getItem(AGENT_PROFILE_KEY);
+        if (savedAgent) {
+          const parsedAgent = JSON.parse(savedAgent);
+          if (parsedAgent && (parsedAgent.nome || parsedAgent.matricula)) {
+            activeAgentProfile = parsedAgent;
+          }
+        }
       } catch (_) {}
     }
 
@@ -926,13 +948,22 @@
         return;
       }
 
-      const seq = ocorrenciasDB.length + offlineQueue.length + 1015;
-      const protocolo = `OCR-2026-${seq}`;
+      const year = new Date().getFullYear();
+      const seq = String(ocorrenciasDB.length + offlineQueue.length + 1).padStart(4, "0");
+      const protocolo = `OCR-${year}-${seq}`;
       const hash = document.getElementById("sumHash").textContent;
+      const ocrId = `ocr-${Date.now()}`;
+      const gpsVal = (document.getElementById("formGpsInput").value || "").trim();
+      const gpsParts = gpsVal ? gpsVal.split(",") : [];
+      const agentId = activeAgentProfile.matricula
+        ? `agt-${activeAgentProfile.matricula}`
+        : (activeAgentProfile.nome || "agente-local");
 
       const novaOcorrencia = {
-        id: `ocr-${Date.now()}`,
+        id: ocrId,
         protocolo,
+        agenteNome: activeAgentProfile.nome || "Não identificado",
+        agenteMatricula: activeAgentProfile.matricula || "",
         setorId: activeSectorId,
         setorNome: sector.nome,
         localNome,
@@ -944,7 +975,7 @@
         acoesTomadas: acoesTomadas || "Registrado em campo e comunicado à supervisão.",
         conclusaoAgente: conclusaoAgente || "Aguardando análise da Central de Apuração.",
         dataHoraFato: dataHora.replace("T", " "),
-        gps: document.getElementById("formGpsInput").value,
+        gps: gpsVal || "Não capturado",
         hashIntegridade: hash,
         evidencias: [...currentEvidences],
         apuracao: {
@@ -952,18 +983,18 @@
           responsavel: "Não atribuído",
           analiseTexto: "",
           conclusaoFinal: null,
-          updatedAt: "Agora mesmo"
+          updatedAt: new Date().toLocaleString("pt-BR")
         },
         auditLogs: [
           {
             id: `log-create-${Date.now()}`,
-            ocorrencia_id: `ocr-${Date.now()}`,
-            usuario_id: "usr-agt-4829",
+            ocorrencia_id: ocrId,
+            usuario_id: agentId,
             perfil_usuario: "AGENTE",
             tipo_evento: "CREATE_OCORRENCIA",
             detalhes_alteracao: { hash_integridade: hash },
-            geo_latitude: document.getElementById("formGpsInput").value.split(",")[0]?.trim(),
-            geo_longitude: document.getElementById("formGpsInput").value.split(",")[1]?.trim(),
+            geo_latitude: gpsParts[0] ? gpsParts[0].trim() : null,
+            geo_longitude: gpsParts[1] ? gpsParts[1].trim() : null,
             dispositivo_info: { platform: navigator.platform || "Smartphone PWA", appVersion: "1.0.0" },
             created_at: new Date().toLocaleString("pt-BR")
           }
@@ -1028,20 +1059,20 @@
     }
 
     function authenticateMobilePin() {
-      const pin = (document.getElementById("pinQuickInput").value || "").trim();
-      const label = document.getElementById("loggedAgentLabel");
-      if (pin === "1055") {
-        label.textContent = "Vigilante Líder Roberto Almeida • PIN #1055";
-        handleSectorChange(4);
-        showMobileFeedback("✓ PIN #1055 autenticado (Posto: Data Center • Setor 4).", false);
-      } else if (pin === "4829") {
-        label.textContent = "Vigilante Carlos Eduardo • PIN #4829";
-        handleSectorChange(3);
-        showMobileFeedback("✓ PIN #4829 autenticado (Posto: ETA Guaraú • Setor 3).", false);
-      } else {
-        showMobileFeedback("⚠️ PIN inválido. Teste com 4829 ou 1055.", true);
+      const nome = (document.getElementById("agentNameInput")?.value || "").trim();
+      const matricula = (document.getElementById("pinQuickInput")?.value || "").trim();
+      if (!nome && !matricula) {
+        showMobileFeedback("⚠️ Informe o nome ou a matrícula/PIN do agente.", true);
+        return;
       }
-      document.getElementById("pinQuickInput").value = "";
+      activeAgentProfile = { nome, matricula };
+      try {
+        localStorage.setItem(AGENT_PROFILE_KEY, JSON.stringify(activeAgentProfile));
+      } catch (_) {}
+      renderAgentProfileLabel();
+      showMobileFeedback("✓ Identificação do agente salva para este turno.", false);
+      if (document.getElementById("agentNameInput")) document.getElementById("agentNameInput").value = "";
+      if (document.getElementById("pinQuickInput")) document.getElementById("pinQuickInput").value = "";
     }
 
     function showMobileFeedback(msg, isError) {
@@ -1056,6 +1087,7 @@
 
     function initNativeMobileApp() {
       loadSharedState();
+      renderAgentProfileLabel();
       const sectorSelect = document.getElementById("globalSectorSelect");
       sectorSelect.innerHTML = SETORES.map(s => `<option value="${s.id}" ${s.id === activeSectorId ? "selected" : ""}>${s.nome}</option>`).join("");
 

@@ -12,40 +12,7 @@ export const PERFIS_FIIO = {
   ADMIN: "ADMIN"
 };
 
-export const USUARIOS_PADRAO = [
-  {
-    id: "usr-agente-4829",
-    nome: "Carlos Eduardo (Vigilante)",
-    matricula: "4829",
-    pin: "4829",
-    perfil: PERFIS_FIIO.AGENTE,
-    unidadePadraoId: "uni-sabesp-eta"
-  },
-  {
-    id: "usr-agente-1055",
-    nome: "Roberto Almeida (Vigilante Líder)",
-    matricula: "1055",
-    pin: "1055",
-    perfil: PERFIS_FIIO.AGENTE,
-    unidadePadraoId: "uni-datacenter"
-  },
-  {
-    id: "usr-inv-9001",
-    nome: "Marcos Vinicius (Auditor CFTV / Investigador)",
-    matricula: "9001",
-    pin: "9001",
-    perfil: PERFIS_FIIO.INVESTIGADOR,
-    unidadePadraoId: null
-  },
-  {
-    id: "usr-adm-0001",
-    nome: "Diretoria de Segurança Corporativa (Admin)",
-    matricula: "0001",
-    pin: "0001",
-    perfil: PERFIS_FIIO.ADMIN,
-    unidadePadraoId: null
-  }
-];
+export const USUARIOS_PADRAO = [];
 
 export const PERMISSOES_POR_PERFIL = {
   [PERFIS_FIIO.AGENTE]: [

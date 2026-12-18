@@ -487,99 +487,10 @@ export const SETORES = [
 ];
 
 /**
- * Hierarquia Multi-Contrato -> Multi-Unidade (onde cada Unidade possui seu próprio setorId e seus Locais)
+ * Hierarquia Multi-Contrato -> Multi-Unidade (onde cada Unidade possui seu próprio setorId e seus Locais).
+ * Inicializada vazia para preenchimento em produção via cadastro ou banco BYODB (Supabase).
  */
-export const CLIENTES_CONTRATOS = [
-  {
-    id: "ctr-sabesp",
-    nomeCliente: "Sabesp - Saneamento Básico",
-    codigoContrato: "CT-2026-001",
-    unidades: [
-      {
-        id: "uni-sabesp-adm",
-        nome: "Sede Corporativa Pinheiros (Escritório)",
-        setorId: 2, // Setor Administrativo
-        locais: ["Recepção Central / Catracas", "5º Andar - Presidência & TI", "Subsolo G1 - Frota Leve", "Sala de Malotes"]
-      },
-      {
-        id: "uni-sabesp-eta",
-        nome: "ETA Guaraú - Estação de Tratamento",
-        setorId: 3, // Setor Industrial
-        locais: ["Estação de Tratamento (ETA/ETE)", "Corredor de Bombas #02", "Subestação de Energia", "Portaria de Insumos Químicos"]
-      }
-    ]
-  },
-  {
-    id: "ctr-techmedia",
-    nomeCliente: "Grupo Tech & Broadcast S.A.",
-    codigoContrato: "CT-2026-002",
-    unidades: [
-      {
-        id: "uni-datacenter",
-        nome: "Data Center Tier III - Barueri",
-        setorId: 4, // Setor Tecnológico
-        locais: ["Sala Cofre Principal - Hall A", "Gaiola de Colocation 04", "Eclusa Biométrica", "Sala de UPS / Geradores"]
-      },
-      {
-        id: "uni-estudiotv",
-        nome: "Complexo de Estúdios Rede TV",
-        setorId: 4, // Setor Tecnológico
-        locais: ["Almoxarifado de Equipamentos Ópticos", "Estúdio Principal A", "Ilha de Edição & Master", "Portaria de Elenco"]
-      }
-    ]
-  },
-  {
-    id: "ctr-holding-agro-min",
-    nomeCliente: "Holding Brasil Recursos (Agro & Mineração)",
-    codigoContrato: "CT-2026-003",
-    unidades: [
-      {
-        id: "uni-pedreira",
-        nome: "Pedreira & Mineração Serra Sul",
-        setorId: 8, // Setor Extrativista
-        locais: ["Perímetro da Mata / Cava da Pedreira", "Zona de Detonação (Desmonte)", "Paiol de Explosivos", "Balança de Minério"]
-      },
-      {
-        id: "uni-fazenda-leite",
-        nome: "Fazenda Leiteira Boa Vista",
-        setorId: 7, // Setor Agropecuarista
-        locais: ["Curral / Galpão de Ordenha Leiteira", "Silo de Grãos Principal", "Galpão de Defensivos", "Porteira Leste"]
-      }
-    ]
-  },
-  {
-    id: "ctr-biopharma",
-    nomeCliente: "BioPharma Laboratórios Industriais",
-    codigoContrato: "CT-2026-004",
-    unidades: [
-      {
-        id: "uni-biopharma-fab",
-        nome: "Planta Farmacêutica Campinas",
-        setorId: 3, // Setor Industrial
-        locais: ["Linha de Produção Asséptica 01", "Vestiário de Paramentação (Sala Limpa)", "Almoxarifado de Insumos Controlados", "Doca Quarentena"]
-      },
-      {
-        id: "uni-biopharma-cd",
-        nome: "Centro de Distribuição Logístico Cajamar",
-        setorId: 1, // Setor Logístico
-        locais: ["Doca 02 - Carga Refrigerada", "Balança Rodoviária", "Pátio de Espera de Motoristas", "Gaiola de Alto Valor"]
-      }
-    ]
-  },
-  {
-    id: "ctr-viatrilhos",
-    nomeCliente: "Concessionária ViaTrilhos & Mobilidade",
-    codigoContrato: "CT-2026-005",
-    unidades: [
-      {
-        id: "uni-viatrilhos-metro",
-        nome: "Linha 1 - Operação Metroferroviária",
-        setorId: 13, // Setor Rodoferroviário
-        locais: ["Plataforma Central - Linha 1", "Linha de Catracas / Bilheteria", "Passagem em Nível (PN) Km 42", "Pátio de Manobras"]
-      }
-    ]
-  }
-];
+export const CLIENTES_CONTRATOS = [];
 
 export const STATUS_APURACAO_OFICIAIS = [
   "Não Iniciada",

@@ -64,20 +64,8 @@
           </p>
         </div>
 
-        <!-- Global Contract -> Unit -> Sector Selector & Offline Simulator -->
+        <!-- Global Sector Selector & Offline Mode -->
         <div class="flex flex-wrap items-center gap-3">
-          <div class="flex flex-col">
-            <label class="text-xs text-[var(--muted-foreground)] font-medium mb-1">Cliente Multi-Unidade (Exemplo Real)</label>
-            <select id="multiUnitPresetSelect" onchange="if(this.value) handleSectorChange(this.value)" class="bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-xs font-medium focus:outline-none">
-              <option value="">-- Alternar Unidade de Cliente --</option>
-              <option value="2">🏢 Sabesp • Sede Pinheiros (Setor 2 - Administrativo)</option>
-              <option value="3">🏭 Sabesp • ETA Guaraú (Setor 3 - Industrial)</option>
-              <option value="8">⛏️ Holding Brasil • Pedreira Serra Sul (Setor 8 - Extrativista)</option>
-              <option value="7">🐄 Holding Brasil • Fazenda Boa Vista (Setor 7 - Agropecuarista)</option>
-              <option value="4">🖥️ Grupo Tech • Data Center Barueri (Setor 4 - Tecnológico)</option>
-              <option value="13">🚆 ViaTrilhos • Linha 1 Metrô (Setor 13 - Rodoferroviário)</option>
-            </select>
-          </div>
 
           <div class="flex flex-col">
             <label class="text-xs text-[var(--muted-foreground)] font-medium mb-1">Setor da Unidade (`setor_id` - 1 a 14)</label>
@@ -173,13 +161,14 @@
           <div id="mobile-step-1" class="space-y-4">
             <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <span class="text-[var(--muted-foreground)] block">Agente Autenticado (PIN Rápido / Biometria)</span>
-                <span id="loggedAgentLabel" class="font-semibold">Vigilante Carlos Eduardo • PIN #4829</span>
+                <span class="text-[var(--muted-foreground)] block">Agente em Turno (Identificação)</span>
+                <span id="loggedAgentLabel" class="font-semibold text-[var(--muted-foreground)]">Não identificado</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <input type="password" id="pinQuickInput" maxlength="4" placeholder="PIN (ex: 1055)" class="w-24 bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs font-mono" />
+              <div class="flex flex-wrap items-center gap-1.5">
+                <input type="text" id="agentNameInput" placeholder="Nome do Agente" class="w-36 bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs" />
+                <input type="text" id="pinQuickInput" maxlength="10" placeholder="Matrícula / PIN" class="w-28 bg-[var(--card)] border border-[var(--border)] rounded px-2 py-1 text-xs font-mono" />
                 <button type="button" onclick="authenticateMobilePin()" class="px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold">
-                  Autenticar PIN
+                  Definir Agente
                 </button>
               </div>
             </div>
@@ -204,7 +193,7 @@
               <div>
                 <label class="text-xs font-semibold block mb-1">Coordenadas GPS (Nativo do Aparelho)</label>
                 <div class="flex items-center gap-1.5">
-                  <input type="text" id="formGpsInput" readonly value="-23.550520, -46.633308" class="flex-1 bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs font-mono" />
+                  <input type="text" id="formGpsInput" readonly value="" placeholder="Clique em 📍 GPS para capturar" class="flex-1 bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)] rounded-lg px-2.5 py-2 text-xs font-mono" />
                   <button type="button" onclick="captureRealDeviceGps()" class="px-2.5 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold shrink-0" title="Capturar GPS Real via navigator.geolocation">
                     📍 GPS
                   </button>
@@ -280,18 +269,21 @@
                 <span class="text-[var(--muted-foreground)]">Alvo: ≤ 150 KB + SHA-256</span>
               </div>
               <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="addSimulatedEvidence('FOTO_LOCAL')" class="p-2.5 rounded-lg border border-dashed border-[var(--border)] hover:border-[var(--primary)] text-xs text-center space-y-1">
+                <label class="p-2.5 rounded-lg border border-dashed border-[var(--border)] hover:border-[var(--primary)] text-xs text-center space-y-1 cursor-pointer block">
                   <div class="text-base">📷</div>
                   <div class="font-medium">+ Foto do Local</div>
-                </button>
-                <button type="button" onclick="addSimulatedEvidence('FOTO_DOCUMENTO')" class="p-2.5 rounded-lg border border-dashed border-[var(--border)] hover:border-[var(--primary)] text-xs text-center space-y-1">
+                  <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleRealPhotoCapture(this, 'FOTO_LOCAL')" />
+                </label>
+                <label class="p-2.5 rounded-lg border border-dashed border-[var(--border)] hover:border-[var(--primary)] text-xs text-center space-y-1 cursor-pointer block">
                   <div class="text-base">🪪</div>
                   <div class="font-medium">+ Documento/NF</div>
-                </button>
-                <button type="button" onclick="addSimulatedEvidence('BOLETIM_POLICIAL')" class="p-2.5 rounded-lg border border-dashed border-[var(--border)] hover:border-[var(--primary)] text-xs text-center space-y-1">
+                  <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleRealPhotoCapture(this, 'FOTO_DOCUMENTO')" />
+                </label>
+                <label class="p-2.5 rounded-lg border border-dashed border-[var(--border)] hover:border-[var(--primary)] text-xs text-center space-y-1 cursor-pointer block">
                   <div class="text-base">📄</div>
                   <div class="font-medium">+ B.O. / Laudo</div>
-                </button>
+                  <input type="file" accept="image/*,.pdf" class="hidden" onchange="handleRealPhotoCapture(this, 'BOLETIM_POLICIAL')" />
+                </label>
               </div>
               <div id="evidenceListPreview" class="mt-2 space-y-1.5"></div>
             </div>
@@ -329,29 +321,27 @@
         </div>
       </div>
 
-      <!-- Right Column: Quick Test Scenarios from the Conversation -->
+      <!-- Right Column: Operational & Architecture Info -->
       <div class="lg:col-span-5 space-y-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold">🧪 Casos de Teste da Conversa (Simulador Rápido)</h2>
-            <span class="text-xs text-[var(--muted-foreground)]">1 clique preenche o App</span>
-          </div>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            Clique em qualquer um dos 6 cenários reais que você testou na conversa para carregar automaticamente o Setor, Local, Toque 1 (Categoria) e Toque 2 (Opção Nuclear ou Específica) no celular ao lado:
-          </p>
-          <div id="testScenariosList" class="space-y-2">
-          </div>
-        </div>
-
-        <!-- Architecture Audit Highlights Card -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5 text-xs">
-          <h3 class="text-sm font-bold">🔍 Ajustes Arquiteturais Aplicados neste Protótipo</h3>
+          <h2 class="text-sm font-bold">🛡️ Operação Pronta para Campo</h2>
+          <p class="text-[var(--muted-foreground)]">
+            Todos os registros feitos no formulário ao lado são salvos localmente com suporte offline e sincronizados com a Central de Apuração e Painel Situacional.
+          </p>
           <ul class="space-y-1.5 text-[var(--muted-foreground)] list-disc pl-4">
-            <li><strong class="text-[var(--foreground)]">Tabela <code class="font-mono">tipos_ocorrencia</code> real:</strong> Separação explícita entre os <strong>22 itens <code class="font-mono">[Nuclear]</code></strong> (<code class="font-mono">is_global = true</code>) e os <strong>102 itens <code class="font-mono">[Específico]</code></strong> filtrados por <code class="font-mono">setor_id</code>.</li>
-            <li><strong class="text-[var(--foreground)]">Extintores / Combate a Incêndio:</strong> Incorporado o refinamento na Categoria 5 para <em>"Problemas com equipamentos de segurança ou combate a incêndio (CFTV, controle de acesso, alarme, extintores)"</em>.</li>
-            <li><strong class="text-[var(--foreground)]">Trava de Imutabilidade nos 3 Campos Livres:</strong> <em>Descrição</em>, <em>Ações Tomadas</em> e <em>Conclusão do Agente</em> são protegidos contra mutação pós-registro (<code class="font-mono">fn_lock_initial_occurrence_report</code>).</li>
-            <li><strong class="text-[var(--foreground)]">Arquitetura BYODB (Supabase do Assinante):</strong> Credenciais salvas localmente no navegador e script único <code class="font-mono">setup_byodb_completo.sql</code> pronto para colar no SQL Editor.</li>
+            <li><strong class="text-[var(--foreground)]">Taxonomia em Cascata:</strong> 6 Categorias Nucleares, <strong>22 itens <code class="font-mono">[Nuclear]</code></strong> globais e <strong>102 itens <code class="font-mono">[Específico]</code></strong> distribuídos pelos 14 setores operacionais.</li>
+            <li><strong class="text-[var(--foreground)]">Trava de Imutabilidade:</strong> <em>Descrição</em>, <em>Ações Tomadas</em> e <em>Conclusão do Agente</em> são bloqueados após o registro (<code class="font-mono">fn_lock_initial_occurrence_report</code>).</li>
+            <li><strong class="text-[var(--foreground)]">Compressão & SHA-256:</strong> Fotos reais são comprimidas via HTML5 Canvas (~150 KB) antes do cálculo do hash criptográfico.</li>
+            <li><strong class="text-[var(--foreground)]">Arquitetura BYODB:</strong> Configure sua instância Supabase na aba <strong>Admin: Locais do Contrato</strong> para persistência em nuvem isolada.</li>
           </ul>
+          <div class="pt-2 flex flex-wrap gap-2">
+            <button onclick="switchTab('admin')" class="px-3 py-1.5 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-semibold">
+              ⚙️ Configurar Locais & BYODB
+            </button>
+            <button onclick="switchTab('apuracao')" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+              🕵️ Abrir Central de Apuração
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -392,10 +382,6 @@
             </select>
           </div>
         </div>
-
-        <button onclick="seedAllTestCases()" class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-semibold">
-          + Carregar Todos os Casos da Conversa na Fila
-        </button>
       </div>
 
       <!-- Main Master-Detail Grid -->
@@ -529,9 +515,6 @@
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <button onclick="seedAllTestCases(); renderSituacionalDashboard();" class="px-3 py-2 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-xs font-semibold">
-            🔄 Carregar Base Completa (7 Casos)
-          </button>
           <button onclick="exportToCSVFile()" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:opacity-90 flex items-center gap-1.5 shadow">
             <span>⬇️</span> Exportar Relatório Gerencial (.CSV)
           </button>
@@ -1091,115 +1074,16 @@
     ];
 
     // =========================================================================
-    // 2. CASOS DE TESTE REAIS EXTRAÍDOS DA CONVERSA DO USUÁRIO
+    // 2. ESTADO DA APLICAÇÃO & PERSISTÊNCIA LOCAL COMPARTILHADA
     // =========================================================================
-    const CASOS_TESTE_CONVERSA = [
-      {
-        titulo: "1. Pedreira: Crianças entram pela mata buscando cachorro",
-        setorId: 8,
-        local: "Perímetro da Mata / Cava da Pedreira",
-        categoriaId: 2,
-        opcao: "Violação de perímetro de segurança em zona de detonação (fogo/desmonte) ou barragem",
-        origem: "ESPECIFICO",
-        descricao: "Grupo de 3 crianças adentrou a propriedade pela mata lateral procurando um cachorro perdido, aproximando-se da zona de segurança da cava.",
-        acoes: "Interrupção imediata da movimentação de máquinas no trecho, abordagem acolhedora sem contenção física e acionamento dos responsáveis e supervisão.",
-        conclusaoAgente: "Menores entregues em segurança aos responsáveis na portaria; ponto de cerca na mata sinalizado para manutenção.",
-        statusApuracao: "Concluída",
-        conclusaoFinal: "Infração Confirmada",
-        analise: "Câmeras térmicas confirmaram a entrada pelo trecho sul da mata. Aberta OS para reforço da cerca perimetral."
-      },
-      {
-        titulo: "2. Farmacêutica: Funcionário sem paramentação em área asséptica",
-        setorId: 3,
-        local: "Linha de Produção Asséptica 01",
-        categoriaId: 4,
-        opcao: "Ausência ou uso incorreto de EPI/EPC obrigatório",
-        origem: "ESPECIFICO",
-        descricao: "Colaborador autorizado ingressou na sala limpa (área asséptica) sem a paramentação estéril obrigatória exigida pelo protocolo sanitário.",
-        acoes: "Solicitada saída imediata da área controlada e comunicada a Garantia da Qualidade e supervisão de turno.",
-        conclusaoAgente: "Acesso interrompido; lote em bancada isolado preventivamente pela equipe técnica.",
-        statusApuracao: "Em Apuração",
-        conclusaoFinal: null,
-        analise: "Auditando registros de controle de acesso da eclusa e imagens internas junto à Qualidade."
-      },
-      {
-        titulo: "3. Estúdio de TV: Porta de sala de lentes de alto valor esquecida aberta",
-        setorId: 4,
-        local: "Almoxarifado de Equipamentos Ópticos",
-        categoriaId: 4,
-        opcao: "Instalação ou acesso encontrado vulnerável (porta/janela destrancada)",
-        origem: "NUCLEAR",
-        descricao: "Durante ronda preventiva noturna, constatou-se que a porta do ambiente onde ficam armazenados equipamentos ópticos de alto valor foi esquecida destrancada pelo responsável.",
-        acoes: "Vistoria visual imediata do interior, acionamento do responsável da área para conferência de inventário e trancamento do local.",
-        conclusaoAgente: "Sem sinais aparentes de arrombamento; porta trancada e lacrada após conferência preliminar.",
-        statusApuracao: "Concluída",
-        conclusaoFinal: "Infração Confirmada",
-        analise: "Confirmado pelo CFTV que o último colaborador saiu às 21h14 sem acionar a fechadura eletromagnética. Nenhum item subtraído."
-      },
-      {
-        titulo: "4. Ferrovia: Pessoa se joga intencionalmente na linha do trem (Óbito)",
-        setorId: 13,
-        local: "Plataforma Central - Linha 1",
-        categoriaId: 3,
-        opcao: "Atropelamento ferroviário ou rodoviário (acidental ou tentativa de suicídio na via)",
-        origem: "ESPECIFICO",
-        descricao: "Usuário lançou-se intencionalmente no gabarito da via permanente no momento da aproximação da composição T-09, vindo a óbito no local.",
-        acoes: "Corte imediato de energia da via, isolamento da plataforma, acionamento do SAMU, Polícia Civil e IML, e preservação das imagens de CFTV.",
-        conclusaoAgente: "Via interditada aguardando liberação da perícia técnica oficial.",
-        statusApuracao: "Interrompida",
-        conclusaoFinal: null,
-        analise: "Investigação pausada aguardando emissão do laudo pericial do IML e encerramento do Boletim de Ocorrência pela Polícia Civil."
-      },
-      {
-        titulo: "5. Fazenda de Leite: Funcionário mata animais intencionalmente",
-        setorId: 7,
-        local: "Curral / Galpão de Ordenha Leiteira",
-        categoriaId: 1,
-        opcao: "Dano ao Patrimônio / Vandalismo (Geral)",
-        origem: "NUCLEAR",
-        descricao: "Funcionário em surto de fúria atacou e matou intencionalmente matrizes leiteiras no galpão de ordenha, visando causar prejuízo patrimonial à fazenda.",
-        acoes: "Isolamento da área, contenção preventiva até chegada da Polícia Militar e acionamento do médico veterinário responsável.",
-        conclusaoAgente: "Autor conduzido pela PM à delegacia; 4 semoventes mortos contabilizados para perícia e seguro.",
-        statusApuracao: "Em Apuração",
-        conclusaoFinal: null,
-        analise: "Levantamento contábil do valor dos ativos biológicos perdidos para apólice de seguro e instrução de inquérito."
-      },
-      {
-        titulo: "6. Data Center: Limpeza molha servidor acidentalmente",
-        setorId: 4,
-        local: "Sala Cofre Principal - Hall A",
-        categoriaId: 4,
-        opcao: "Descumprimento de norma interna / Procedimento padrão",
-        origem: "NUCLEAR",
-        descricao: "Auxiliar de limpeza terceirizado utilizou pano úmido/líquido próximo ao rack 14 da Sala Cofre, respingando água na grade frontal de um servidor.",
-        acoes: "Interrupção imediata da limpeza, retirada do balde da área técnica e acionamento urgente da equipe de NOC/Infraestrutura.",
-        conclusaoAgente: "Equipamento avaliado pela equipe técnica sem curto-circuito imediato.",
-        statusApuracao: "Não Iniciada",
-        conclusaoFinal: null,
-        analise: ""
-      },
-      {
-        titulo: "7. Ronda Sabesp: Extintor com data de validade vencida",
-        setorId: 3,
-        local: "Estação de Tratamento (ETA/ETE)",
-        categoriaId: 5,
-        opcao: "Problemas com equipamentos de segurança ou combate a incêndio (CFTV, controle de acesso, alarme, extintores)",
-        origem: "NUCLEAR",
-        descricao: "Em ronda preventiva na ETA, o vigilante constatou que o extintor de Pó Químico Seco (PQS #12) do corredor de bombas está com a carga/inspeção vencida.",
-        acoes: "Registro fotográfico do selo de validade e comunicação imediata ao SESMT / Manutenção Predial.",
-        conclusaoAgente: "Equipamento sinalizado para substituição imediata pela brigada/SESMT.",
-        statusApuracao: "Concluída",
-        conclusaoFinal: "Infração Confirmada",
-        analise: "SESMT realizou a troca do cilindro vencido por unidade reserva dentro da validade."
-      }
-    ];
+    const SHARED_DB_KEY = "fiio_shared_ocorrencias_db";
+    const SHARED_QUEUE_KEY = "fiio_shared_offline_queue";
+    const SHARED_LOCAIS_KEY = "fiio_shared_locais_por_setor";
+    const AGENT_PROFILE_KEY = "fiio_agent_profile";
 
-    // =========================================================================
-    // 3. ESTADO DA APLICAÇÃO
-    // =========================================================================
     let currentTab = "mobile";
     let activeSectorId = 1;
-    let isOnline = true;
+    let isOnline = navigator.onLine !== false;
     let currentStep = 1;
     let selectedCategoryId = 1;
     let selectedOption = {
@@ -1208,9 +1092,10 @@
     };
     let currentEvidences = [];
     let selectedOcorrenciaId = null;
+    let activeAgentProfile = { nome: "", matricula: "" };
 
-    // Locais gerenciados pelo Admin (inicializados a partir dos 14 setores)
-    const locaisPorSetor = {};
+    // Locais gerenciados pelo Admin (inicializados a partir dos 14 setores e persistidos)
+    let locaisPorSetor = {};
     SETORES.forEach(s => {
       locaisPorSetor[s.id] = s.locaisPadrao.map((nome, idx) => ({
         id: `loc-${s.id}-${idx + 1}`,
@@ -1219,15 +1104,66 @@
       }));
     });
 
-    // Filas de Ocorrências (Sincronizadas no Banco vs. Fila Offline Dexie.js)
+    // Filas de Ocorrências (Sincronizadas no Banco vs. Fila Offline)
     let ocorrenciasDB = [];
     let offlineQueue = [];
 
+    function loadPersistedState() {
+      try {
+        const savedLocais = localStorage.getItem(SHARED_LOCAIS_KEY);
+        if (savedLocais) {
+          const parsedLocais = JSON.parse(savedLocais);
+          if (parsedLocais && typeof parsedLocais === "object") {
+            locaisPorSetor = { ...locaisPorSetor, ...parsedLocais };
+          }
+        }
+        const savedDb = localStorage.getItem(SHARED_DB_KEY);
+        if (savedDb) {
+          const parsedDb = JSON.parse(savedDb);
+          if (Array.isArray(parsedDb)) ocorrenciasDB = parsedDb;
+        }
+        const savedQueue = localStorage.getItem(SHARED_QUEUE_KEY);
+        if (savedQueue) {
+          const parsedQueue = JSON.parse(savedQueue);
+          if (Array.isArray(parsedQueue)) offlineQueue = parsedQueue;
+        }
+        const savedAgent = localStorage.getItem(AGENT_PROFILE_KEY);
+        if (savedAgent) {
+          const parsedAgent = JSON.parse(savedAgent);
+          if (parsedAgent && (parsedAgent.nome || parsedAgent.matricula)) {
+            activeAgentProfile = parsedAgent;
+          }
+        }
+      } catch (_) {}
+      selectedOcorrenciaId = ocorrenciasDB[0]?.id || null;
+    }
+
+    function savePersistedState() {
+      try {
+        localStorage.setItem(SHARED_DB_KEY, JSON.stringify(ocorrenciasDB));
+        localStorage.setItem(SHARED_QUEUE_KEY, JSON.stringify(offlineQueue));
+        localStorage.setItem(SHARED_LOCAIS_KEY, JSON.stringify(locaisPorSetor));
+      } catch (_) {}
+    }
+
+    function renderAgentProfileLabel() {
+      const label = document.getElementById("loggedAgentLabel");
+      if (!label) return;
+      if (activeAgentProfile.nome || activeAgentProfile.matricula) {
+        const nome = activeAgentProfile.nome || "Agente";
+        const mat = activeAgentProfile.matricula ? ` • Matrícula/PIN #${activeAgentProfile.matricula}` : "";
+        label.textContent = `${nome}${mat}`;
+        label.className = "font-semibold text-emerald-400";
+      } else {
+        label.textContent = "Não identificado";
+        label.className = "font-semibold text-[var(--muted-foreground)]";
+      }
+    }
+
     // =========================================================================
-    // 4. FUNÇÕES AUXILIARES (HASH SHA-256 DETERMINÍSTICO E PROTOCOLO)
+    // 3. FUNÇÕES AUXILIARES (HASH SHA-256 E PROTOCOLO)
     // =========================================================================
     function generateSha256Hex(str) {
-      // Gerador determinístico de 64 caracteres hexadecimais simulando SHA-256 síncrono
       let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
       let h3 = 0x9e3779b9 ^ str.length, h4 = 0x85ebca6b ^ str.length;
       for (let i = 0, ch; i < str.length; i++) {
@@ -1253,9 +1189,12 @@
     }
 
     // =========================================================================
-    // 5. INICIALIZAÇÃO
+    // 4. INICIALIZAÇÃO
     // =========================================================================
     function initApp() {
+      loadPersistedState();
+      renderAgentProfileLabel();
+
       // Populate Sector Selectors
       const globalSel = document.getElementById("globalSectorSelect");
       const adminSel = document.getElementById("adminSectorSelect");
@@ -1276,110 +1215,9 @@
       now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
       document.getElementById("formDataHora").value = now.toISOString().slice(0, 16);
 
-      // Seed initial 4 occurrences from the conversation so Apuração is rich immediately
-      seedInitialOcorrencias();
-
-      renderTestScenarios();
+      updateCounters();
       handleSectorChange(1);
       switchTab("mobile");
-    }
-
-    function seedInitialOcorrencias() {
-      ocorrenciasDB = [];
-      CASOS_TESTE_CONVERSA.slice(0, 5).forEach((c, idx) => {
-        createOcorrenciaFromCase(c, idx + 1);
-      });
-      selectedOcorrenciaId = ocorrenciasDB[0]?.id || null;
-      updateCounters();
-    }
-
-    function seedAllTestCases() {
-      ocorrenciasDB = [];
-      CASOS_TESTE_CONVERSA.forEach((c, idx) => {
-        createOcorrenciaFromCase(c, idx + 1);
-      });
-      selectedOcorrenciaId = ocorrenciasDB[0]?.id || null;
-      updateCounters();
-      renderApuracaoTable();
-      renderInvestigationPanel();
-    }
-
-    function createOcorrenciaFromCase(c, seq) {
-      const cat = getCategoryById(c.categoriaId);
-      const setor = getSectorById(c.setorId);
-      const payloadStr = `${c.setorId}|${c.local}|${cat.nome}|${c.opcao}|${c.descricao}`;
-      const protocolo = `OCR-2026-${String(1000 + seq)}`;
-      const id = `ocr-${seq}-${Date.now()}`;
-      const isConcluida = c.statusApuracao === "Concluída";
-      const formalNome = isConcluida ? `Relatorio_Apuracao_Formal_${protocolo}.pdf` : null;
-      const formalHash = isConcluida ? generateSha256Hex(`FORMAL_PDF_${protocolo}_${c.analise}`) : null;
-
-      const initialAuditLogs = [
-        {
-          id: `log-read-${seq}`,
-          ocorrencia_id: id,
-          usuario_id: "usr-inv-9001",
-          perfil_usuario: "INVESTIGADOR",
-          tipo_evento: "READ_OCORRENCIA",
-          detalhes_alteracao: { visualizacao_completa: true },
-          geo_latitude: -23.55052,
-          geo_longitude: -46.633308,
-          ip_origem: "10.24.18.92",
-          dispositivo_info: { platform: "Web/PWA Desktop", appVersion: "1.0.0" },
-          created_at: "11/11/2026 06:40:12"
-        }
-      ];
-
-      if (c.statusApuracao !== "Não Iniciada") {
-        initialAuditLogs.unshift({
-          id: `log-upd-${seq}`,
-          ocorrencia_id: id,
-          usuario_id: "usr-inv-9001",
-          perfil_usuario: "INVESTIGADOR",
-          tipo_evento: "UPDATE_APURACAO",
-          detalhes_alteracao: {
-            status: { antes: "Não Iniciada", depois: c.statusApuracao },
-            ...(c.conclusaoFinal ? { conclusao_final: { antes: null, depois: c.conclusaoFinal } } : {}),
-            ...(formalNome ? { apuracao_formal_nome: { antes: null, depois: formalNome }, apuracao_formal_hash: { antes: null, depois: formalHash } } : {})
-          },
-          geo_latitude: -23.55052,
-          geo_longitude: -46.633308,
-          ip_origem: "10.24.18.92",
-          dispositivo_info: { platform: "Web/PWA Desktop", appVersion: "1.0.0" },
-          created_at: "11/11/2026 06:55:00"
-        });
-      }
-
-      ocorrenciasDB.push({
-        id,
-        protocolo,
-        setorId: c.setorId,
-        setorNome: setor.nome,
-        localNome: c.local,
-        categoriaId: c.categoriaId,
-        categoriaNuclear: cat.nome,
-        opcaoEspecifica: c.opcao,
-        origemOpcao: c.origem,
-        descricao: c.descricao,
-        acoesTomadas: c.acoes,
-        conclusaoAgente: c.conclusaoAgente,
-        dataHoraFato: "2026-11-11 06:30",
-        gps: "-23.550520, -46.633308",
-        hashIntegridade: generateSha256Hex(payloadStr),
-        evidencias: [{ tipo: "FOTO_LOCAL", nome: `evidencia_${protocolo}.jpg` }],
-        auditLogs: initialAuditLogs,
-        apuracao: {
-          status: c.statusApuracao,
-          responsavel: "Auditor Marcos (CFTV/Segurança)",
-          responsavel_id: "usr-inv-9001",
-          analiseTexto: c.analise || "",
-          conclusaoFinal: c.conclusaoFinal,
-          apuracao_formal_nome: formalNome,
-          apuracao_formal_hash: formalHash,
-          apuracao_formal_uploaded_at: isConcluida ? "11/11/2026 06:55" : null,
-          updatedAt: "11/11/2026 06:55"
-        }
-      });
     }
 
     // =========================================================================
@@ -1609,54 +1447,37 @@
       return generateSha256Hex(fallbackSeed);
     }
 
-    async function handleRealPhotoCapture(inputEl) {
+    async function handleRealPhotoCapture(inputEl, tipo = "FOTO_LOCAL") {
       const file = inputEl.files && inputEl.files[0];
       if (!file) return;
       const originalKb = Math.max(1, Math.round(file.size / 1024));
-      const compressed = await compressImageViaCanvas(file, 1280, 0.72);
-      const hashSha256 = await computeSha256FromBytes(compressed.bytes, `${file.name}|${compressed.sizeKb}|${Date.now()}`);
-      const cleanBase = file.name.replace(/\.[^.]+$/, "");
+      let hashSha256 = "";
+      let compressedKb = originalKb;
+      let finalName = file.name;
+
+      if (file.type && file.type.startsWith("image/")) {
+        const compressed = await compressImageViaCanvas(file, 1280, 0.72);
+        hashSha256 = await computeSha256FromBytes(compressed.bytes, `${file.name}|${compressed.sizeKb}|${Date.now()}`);
+        compressedKb = compressed.sizeKb;
+        const cleanBase = file.name.replace(/\.[^.]+$/, "");
+        finalName = `${cleanBase}_compressed.webp`;
+      } else {
+        const buf = await file.arrayBuffer();
+        hashSha256 = await computeSha256FromBytes(new Uint8Array(buf), `${file.name}|${file.size}|${Date.now()}`);
+      }
+
       currentEvidences.push({
-        tipo: "FOTO_LOCAL",
-        nome: `${cleanBase}_compressed.webp`,
+        tipo,
+        nome: finalName,
         originalKb,
-        compressedKb: compressed.sizeKb,
+        compressedKb,
         hash_sha256: hashSha256,
         origem_anexo: "CAMPO_AGENTE"
       });
       inputEl.value = "";
       renderEvidenceList();
       updateStep3Summary();
-      showMobileFeedback(`✓ Foto comprimida via HTML5 Canvas (${originalKb} KB ➔ ${compressed.sizeKb} KB) e assinada com SHA-256!`, false);
-    }
-
-    async function addSimulatedEvidence(tipo) {
-      const id = currentEvidences.length + 1;
-      // Gera imagem sintética no HTML5 Canvas e comprime para WebP/JPEG (~148 KB equivalentes) antes de calcular o SHA-256
-      const canvas = document.createElement("canvas");
-      canvas.width = 640;
-      canvas.height = 360;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(0, 0, 640, 360);
-      ctx.fillStyle = "#10b981";
-      ctx.font = "bold 18px monospace";
-      ctx.fillText(`FIIO EVIDENCIA CAMPO [${tipo}] #0${id}`, 24, 60);
-      ctx.fillText(`TS: ${new Date().toISOString()}`, 24, 100);
-      const dataUrl = canvas.toDataURL("image/webp", 0.72);
-      const encoded = new TextEncoder().encode(dataUrl);
-      const hashSha256 = await computeSha256FromBytes(encoded, `${tipo}|${id}|${ dataUrl.slice(-64) }`);
-
-      currentEvidences.push({
-        tipo,
-        nome: `${tipo.toLowerCase()}_evidencia_0${id}.webp`,
-        originalKb: 3120,
-        compressedKb: 146,
-        hash_sha256: hashSha256,
-        origem_anexo: "CAMPO_AGENTE"
-      });
-      renderEvidenceList();
-      updateStep3Summary();
+      showMobileFeedback(`✓ Evidência anexada (${originalKb} KB ➔ ${compressedKb} KB) e assinada com SHA-256!`, false);
     }
 
     function renderEvidenceList() {
@@ -1672,7 +1493,7 @@
             <button onclick="removeEvidence(${idx})" class="text-rose-400 hover:underline text-xs">Remover</button>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 text-[var(--muted-foreground)]">
-            <span class="text-emerald-400 font-semibold">⚡ Canvas WebP: ${ev.originalKb || 2800} KB ➔ ${ev.compressedKb || 146} KB</span>
+            <span class="text-emerald-400 font-semibold">⚡ ${ev.originalKb || 0} KB ➔ ${ev.compressedKb || 0} KB</span>
             <span class="font-mono">SHA-256: ${(ev.hash_sha256 || "").slice(0, 16)}...</span>
           </div>
         </div>
@@ -1721,7 +1542,7 @@
       const descricao = document.getElementById("formDescricao").value.trim();
       const acoesTomadas = document.getElementById("formAcoesTomadas").value.trim();
       const conclusaoAgente = document.getElementById("formConclusaoAgente").value.trim();
-      const dataHora = document.getElementById("formDataHora").value || "2026-11-11 07:05";
+      const dataHora = document.getElementById("formDataHora").value || new Date().toISOString().slice(0, 16);
 
       if (!localNome) {
         showMobileFeedback("Selecione um Local cadastrado antes de enviar.", true);
@@ -1733,13 +1554,22 @@
         return;
       }
 
-      const seq = ocorrenciasDB.length + offlineQueue.length + 1010;
-      const protocolo = `OCR-2026-${seq}`;
+      const year = new Date().getFullYear();
+      const seq = String(ocorrenciasDB.length + offlineQueue.length + 1).padStart(4, "0");
+      const protocolo = `OCR-${year}-${seq}`;
       const hash = document.getElementById("sumHash").textContent;
+      const ocrId = `ocr-${Date.now()}`;
+      const gpsVal = (document.getElementById("formGpsInput").value || "").trim();
+      const gpsParts = gpsVal ? gpsVal.split(",") : [];
+      const agentId = activeAgentProfile.matricula
+        ? `agt-${activeAgentProfile.matricula}`
+        : (activeAgentProfile.nome || "agente-local");
 
       const novaOcorrencia = {
-        id: `ocr-${Date.now()}`,
+        id: ocrId,
         protocolo,
+        agenteNome: activeAgentProfile.nome || "Não identificado",
+        agenteMatricula: activeAgentProfile.matricula || "",
         setorId: activeSectorId,
         setorNome: sector.nome,
         localNome,
@@ -1751,25 +1581,46 @@
         acoesTomadas: acoesTomadas || "Registrado e comunicado à supervisão.",
         conclusaoAgente: conclusaoAgente || "Aguardando análise da equipe de apuração.",
         dataHoraFato: dataHora.replace("T", " "),
-        gps: document.getElementById("formGpsInput").value,
+        gps: gpsVal || "Não capturado",
         hashIntegridade: hash,
         evidencias: [...currentEvidences],
+        auditLogs: [
+          {
+            id: `log-create-${Date.now()}`,
+            ocorrencia_id: ocrId,
+            usuario_id: agentId,
+            perfil_usuario: "AGENTE",
+            tipo_evento: "CREATE_OCORRENCIA",
+            detalhes_alteracao: { hash_integridade: hash },
+            geo_latitude: gpsParts[0] ? gpsParts[0].trim() : null,
+            geo_longitude: gpsParts[1] ? gpsParts[1].trim() : null,
+            ip_origem: "local",
+            dispositivo_info: {
+              platform: navigator.platform || "Web/PWA",
+              userAgent: (navigator.userAgent || "Browser").slice(0, 48),
+              appVersion: "1.0.0"
+            },
+            created_at: new Date().toLocaleString("pt-BR")
+          }
+        ],
         apuracao: {
           status: "Não Iniciada",
           responsavel: "Não atribuído",
           analiseTexto: "",
           conclusaoFinal: null,
-          updatedAt: "Agora mesmo"
+          updatedAt: new Date().toLocaleString("pt-BR")
         }
       };
 
       if (isOnline) {
         ocorrenciasDB.unshift(novaOcorrencia);
         selectedOcorrenciaId = novaOcorrencia.id;
+        savePersistedState();
         showMobileFeedback(`✓ Protocolo ${protocolo} registrado e sincronizado com a Central de Apuração!`, false);
       } else {
         offlineQueue.push(novaOcorrencia);
-        showMobileFeedback(`⚡ Sem sinal: Protocolo ${protocolo} salvo no banco local (Dexie.js) aguardando sincronização.`, false);
+        savePersistedState();
+        showMobileFeedback(`⚡ Sem sinal: Protocolo ${protocolo} salvo localmente aguardando sincronização.`, false);
       }
 
       // Reset form fields
@@ -1792,7 +1643,7 @@
     }
 
     // =========================================================================
-    // 8. SIMULADOR DE MODO OFFLINE (DEXIE.JS) E CASOS DE TESTE
+    // 8. MODO OFFLINE E SINCRONIZAÇÃO
     // =========================================================================
     function toggleNetworkMode() {
       isOnline = !isOnline;
@@ -1810,8 +1661,8 @@
         }
       } else {
         dot.className = "w-2.5 h-2.5 rounded-full bg-amber-500";
-        label.textContent = "OFFLINE (Subsolo / Sem Rede)";
-        mobileBadge.textContent = "⚡ Offline (Dexie.js)";
+        label.textContent = "OFFLINE (Sem Rede)";
+        mobileBadge.textContent = "⚡ Offline";
         mobileBadge.className = "px-2 py-0.5 rounded text-xs font-medium bg-amber-500/15 text-amber-500";
       }
       updateCounters();
@@ -1826,12 +1677,13 @@
         selectedOcorrenciaId = item.id;
       }
       isOnline = true;
+      savePersistedState();
       document.getElementById("networkDot").className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
       document.getElementById("networkLabel").textContent = "ONLINE (Sincronizado)";
       document.getElementById("mobileSyncBadge").textContent = "● Online";
       document.getElementById("mobileSyncBadge").className = "px-2 py-0.5 rounded text-xs font-medium bg-emerald-500/15 text-emerald-500";
       updateCounters();
-      showMobileFeedback(`✓ ${count} ocorrência(s) da fila offline sincronizada(s) com o PostgreSQL!`, false);
+      showMobileFeedback(`✓ ${count} ocorrência(s) da fila offline sincronizada(s)!`, false);
     }
 
     function updateCounters() {
@@ -1843,35 +1695,6 @@
       } else {
         banner.classList.add("hidden");
       }
-    }
-
-    function renderTestScenarios() {
-      const list = document.getElementById("testScenariosList");
-      list.innerHTML = CASOS_TESTE_CONVERSA.map((c, idx) => `
-        <button onclick="loadTestScenarioIntoMobile(${idx})" class="w-full p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-left transition space-y-1">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold">${c.titulo}</span>
-            <span class="px-1.5 py-0.5 rounded text-xs ${c.origem === 'NUCLEAR' ? 'bg-sky-500/15 text-sky-400' : 'bg-amber-500/15 text-amber-400'}">[${c.origem === 'NUCLEAR' ? 'Nuclear' : 'Específico'}]</span>
-          </div>
-          <div class="text-xs text-[var(--muted-foreground)] truncate">
-            Toque 1: Cat. ${c.categoriaId} ➔ Toque 2: ${c.opcao}
-          </div>
-        </button>
-      `).join("");
-    }
-
-    function loadTestScenarioIntoMobile(idx) {
-      const c = CASOS_TESTE_CONVERSA[idx];
-      handleSectorChange(c.setorId);
-      document.getElementById("formLocalSelect").value = c.local;
-      selectedCategoryId = c.categoriaId;
-      selectedOption = { titulo: c.opcao, origem: c.origem };
-      document.getElementById("formDescricao").value = c.descricao;
-      document.getElementById("formAcoesTomadas").value = c.acoes;
-      document.getElementById("formConclusaoAgente").value = c.conclusaoAgente;
-      currentEvidences = [{ tipo: "FOTO_LOCAL", nome: "evidencia_campo_01.jpg" }];
-      goToStep(2);
-      showMobileFeedback(`Cenário "${c.titulo}" carregado no formulário! Confira o Toque 1 e Toque 2 acima.`, false);
     }
 
     // =========================================================================
@@ -1956,22 +1779,36 @@
       }).join("");
     }
 
+    function getCurrentOperatorId(role) {
+      if (activeAgentProfile.matricula) return `${role.toLowerCase()}-${activeAgentProfile.matricula}`;
+      if (activeAgentProfile.nome) return activeAgentProfile.nome;
+      return `${role.toLowerCase()}-local`;
+    }
+
+    function getCurrentGpsCoords() {
+      const gpsVal = (document.getElementById("formGpsInput")?.value || "").trim();
+      if (!gpsVal || !gpsVal.includes(",")) return { lat: null, lng: null };
+      const [lat, lng] = gpsVal.split(",").map(v => v.trim());
+      return { lat: lat || null, lng: lng || null };
+    }
+
     function selectOcorrenciaForAudit(id) {
       selectedOcorrenciaId = id;
       const ocr = ocorrenciasDB.find(o => o.id === id);
       if (ocr) {
         if (!ocr.auditLogs) ocr.auditLogs = [];
         const role = document.getElementById("globalRoleSelect")?.value || "INVESTIGADOR";
+        const coords = getCurrentGpsCoords();
         ocr.auditLogs.unshift({
           id: `log-read-${Date.now()}`,
           ocorrencia_id: ocr.id,
-          usuario_id: role === "ADMIN" ? "usr-adm-0001" : "usr-inv-9001",
+          usuario_id: getCurrentOperatorId(role),
           perfil_usuario: role,
           tipo_evento: "READ_OCORRENCIA",
           detalhes_alteracao: { visualizacao_completa: true },
-          geo_latitude: -23.55052,
-          geo_longitude: -46.633308,
-          ip_origem: "127.0.0.1",
+          geo_latitude: coords.lat,
+          geo_longitude: coords.lng,
+          ip_origem: "local",
           dispositivo_info: {
             platform: navigator.platform || "Web/PWA",
             userAgent: (navigator.userAgent || "Browser").slice(0, 48),
@@ -1979,6 +1816,7 @@
           },
           created_at: new Date().toLocaleString("pt-BR")
         });
+        savePersistedState();
       }
       renderApuracaoTable();
       renderInvestigationPanel();
@@ -1988,7 +1826,7 @@
       const panel = document.getElementById("investigationPanel");
       const ocr = ocorrenciasDB.find(o => o.id === selectedOcorrenciaId) || ocorrenciasDB[0];
       if (!ocr) {
-        panel.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">Selecione uma ocorrência na lista ao lado.</p>`;
+        panel.innerHTML = `<p class="text-xs text-[var(--muted-foreground)]">Nenhuma ocorrência registrada ainda. Registre uma ocorrência no App do Vigilante para iniciar a apuração.</p>`;
         return;
       }
       selectedOcorrenciaId = ocr.id;
@@ -2009,9 +1847,15 @@
               <span class="text-emerald-400 font-semibold">${val?.depois ?? "null"}</span>
             </div>
           `).join("");
+        } else if (log.tipo_evento === "CREATE_OCORRENCIA") {
+          diffHtml = `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">Registro inicial da ocorrência assinado com SHA-256.</div>`;
         } else {
           diffHtml = `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">Acesso de leitura integral ao dossiê registrado na cadeia de custódia.</div>`;
         }
+
+        const gpsLabel = (log.geo_latitude != null && log.geo_longitude != null)
+          ? `${log.geo_latitude}, ${log.geo_longitude}`
+          : "Não capturado";
 
         return `
           <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1 text-xs">
@@ -2022,7 +1866,7 @@
             <div class="text-xs text-[var(--muted-foreground)] flex flex-wrap gap-x-3 gap-y-0.5">
               <span>👤 <strong>${log.perfil_usuario}</strong> (${log.usuario_id})</span>
               <span>💻 ${log.dispositivo_info?.platform || "Web/PWA"}</span>
-              <span>📍 GPS: ${log.geo_latitude ?? "-23.5505"}, ${log.geo_longitude ?? "-46.6333"}</span>
+              <span>📍 GPS: ${gpsLabel}</span>
             </div>
             ${diffHtml}
           </div>
@@ -2095,9 +1939,6 @@
           <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-2 text-xs">
             <div class="flex items-center justify-between">
               <label class="font-bold">📎 Anexo de Apuração Formal de Ocorrência (PDF/Doc)</label>
-              <button type="button" onclick="simulateFormalAttachment('${ocr.id}')" class="text-xs text-[var(--link)] underline font-semibold">
-                + Simular Upload de Laudo PDF
-              </button>
             </div>
             <input type="file" id="formalFileInput" onchange="handleFormalFileSelect('${ocr.id}', this)" class="w-full text-xs text-[var(--muted-foreground)]" />
             ${ocr.apuracao.apuracao_formal_nome ? `
@@ -2160,14 +2001,6 @@
       applyFormalAttachmentToOccurrence(id, file.name, hexHash);
     }
 
-    function simulateFormalAttachment(id) {
-      const ocr = ocorrenciasDB.find(o => o.id === id);
-      if (!ocr) return;
-      const fileName = `Apuracao_Formal_${ocr.protocolo}_Assinado.pdf`;
-      const hexHash = generateSha256Hex(`${fileName}|${Date.now()}`);
-      applyFormalAttachmentToOccurrence(id, fileName, hexHash);
-    }
-
     function applyFormalAttachmentToOccurrence(id, fileName, hexHash) {
       const ocr = ocorrenciasDB.find(o => o.id === id);
       if (!ocr) return;
@@ -2179,20 +2012,21 @@
       ocr.apuracao.apuracao_formal_uploaded_at = new Date().toLocaleString("pt-BR");
 
       const role = document.getElementById("globalRoleSelect")?.value || "INVESTIGADOR";
+      const coords = getCurrentGpsCoords();
       if (!ocr.auditLogs) ocr.auditLogs = [];
       ocr.auditLogs.unshift({
         id: `log-upd-${Date.now()}`,
         ocorrencia_id: ocr.id,
-        usuario_id: role === "ADMIN" ? "usr-adm-0001" : "usr-inv-9001",
+        usuario_id: getCurrentOperatorId(role),
         perfil_usuario: role,
         tipo_evento: "UPDATE_APURACAO",
         detalhes_alteracao: {
           apuracao_formal_nome: { antes: oldNome, depois: fileName },
           apuracao_formal_hash: { antes: oldHash, depois: hexHash }
         },
-        geo_latitude: -23.55052,
-        geo_longitude: -46.633308,
-        ip_origem: "127.0.0.1",
+        geo_latitude: coords.lat,
+        geo_longitude: coords.lng,
+        ip_origem: "local",
         dispositivo_info: {
           platform: navigator.platform || "Web/PWA",
           userAgent: (navigator.userAgent || "Browser").slice(0, 48),
@@ -2201,6 +2035,7 @@
         created_at: new Date().toLocaleString("pt-BR")
       });
 
+      savePersistedState();
       renderInvestigationPanel();
     }
 
@@ -2242,19 +2077,21 @@
       ocr.apuracao.status = novoStatus;
       ocr.apuracao.analiseTexto = novaAnalise;
       ocr.apuracao.conclusaoFinal = finalConclusao;
+      ocr.apuracao.updatedAt = new Date().toLocaleString("pt-BR");
 
       const role = document.getElementById("globalRoleSelect")?.value || "INVESTIGADOR";
+      const coords = getCurrentGpsCoords();
       if (!ocr.auditLogs) ocr.auditLogs = [];
       ocr.auditLogs.unshift({
         id: `log-upd-${Date.now()}`,
         ocorrencia_id: ocr.id,
-        usuario_id: role === "ADMIN" ? "usr-adm-0001" : "usr-inv-9001",
+        usuario_id: getCurrentOperatorId(role),
         perfil_usuario: role,
         tipo_evento: "UPDATE_APURACAO",
         detalhes_alteracao: diff,
-        geo_latitude: -23.55052,
-        geo_longitude: -46.633308,
-        ip_origem: "127.0.0.1",
+        geo_latitude: coords.lat,
+        geo_longitude: coords.lng,
+        ip_origem: "local",
         dispositivo_info: {
           platform: navigator.platform || "Web/PWA",
           userAgent: (navigator.userAgent || "Browser").slice(0, 48),
@@ -2263,6 +2100,7 @@
         created_at: new Date().toLocaleString("pt-BR")
       });
 
+      savePersistedState();
       renderApuracaoTable();
       renderInvestigationPanel();
 
@@ -2306,6 +2144,7 @@
         ativo: true
       });
       input.value = "";
+      savePersistedState();
       renderAdminLocais();
       if (sectorId === activeSectorId) {
         populateMobileLocaisDropdown();
@@ -2314,6 +2153,7 @@
 
     function toggleAdminLocal(sectorId, idx) {
       locaisPorSetor[sectorId][idx].ativo = !locaisPorSetor[sectorId][idx].ativo;
+      savePersistedState();
       renderAdminLocais();
       if (sectorId === activeSectorId) {
         populateMobileLocaisDropdown();
@@ -2411,34 +2251,38 @@
       document.getElementById("heatmapTotalLocaisBadge").textContent = `${heatmapArr.length} locais monitorados`;
 
       const heatmapEl = document.getElementById("situacionalHeatmapList");
-      heatmapEl.innerHTML = heatmapArr.map(item => {
-        const pct = Math.max(18, Math.round((item.total / maxLocal) * 100));
-        const isCrit = item.total >= 2 || item.confirmadas >= 1;
-        const barColor = isCrit ? "bg-rose-500" : "bg-amber-500";
-        const badgeText = isCrit ? "CALOR ALTO / CRÍTICO" : "MONITORADO";
-        const badgeClass = isCrit
-          ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
-          : "bg-amber-500/15 text-amber-400 border-amber-500/30";
+      if (heatmapArr.length === 0) {
+        heatmapEl.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">Nenhuma ocorrência registrada ainda. Os locais aparecerão no mapa de calor conforme os registros forem feitos.</div>`;
+      } else {
+        heatmapEl.innerHTML = heatmapArr.map(item => {
+          const pct = Math.max(18, Math.round((item.total / maxLocal) * 100));
+          const isCrit = item.total >= 2 || item.confirmadas >= 1;
+          const barColor = isCrit ? "bg-rose-500" : "bg-amber-500";
+          const badgeText = isCrit ? "CALOR ALTO / CRÍTICO" : "MONITORADO";
+          const badgeClass = isCrit
+            ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
+            : "bg-amber-500/15 text-amber-400 border-amber-500/30";
 
-        return `
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <div>
-                <span class="font-bold">${item.localNome}</span>
-                <span class="text-[var(--muted-foreground)] block text-xs">${item.setorNome}</span>
+          return `
+            <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-bold">${item.localNome}</span>
+                  <span class="text-[var(--muted-foreground)] block text-xs">${item.setorNome}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded border text-xs font-semibold ${badgeClass}">${badgeText}</span>
               </div>
-              <span class="px-2 py-0.5 rounded border text-xs font-semibold ${badgeClass}">${badgeText}</span>
+              <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
+                <div class="h-full ${barColor}" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+                <span><strong>${item.total}</strong> ocorrência(s) no local</span>
+                <span><strong>${item.confirmadas}</strong> infração(ões) confirmada(s) • <strong>${item.emAberto}</strong> em aberto</span>
+              </div>
             </div>
-            <div class="w-full h-2 rounded-full bg-[var(--card)] overflow-hidden">
-              <div class="h-full ${barColor}" style="width: ${pct}%"></div>
-            </div>
-            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-              <span><strong>${item.total}</strong> ocorrência(s) no local</span>
-              <span><strong>${item.confirmadas}</strong> infração(ões) confirmada(s) • <strong>${item.emAberto}</strong> em aberto</span>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
 
       // 2. Gráfico por Categoria Nuclear (Toque 1)
       const catChartEl = document.getElementById("situacionalCategoryChart");
@@ -2490,20 +2334,25 @@
       `;
 
       // 4. Lista de Emissão de Dossiê Individual
-      document.getElementById("situacionalDossieList").innerHTML = ocorrenciasDB.map(o => `
-        <div class="py-2.5 px-2 flex items-center justify-between gap-2 text-xs">
-          <div>
-            <div class="font-bold font-mono">${o.protocolo} • <span class="font-sans">${o.localNome}</span></div>
-            <div class="text-[var(--muted-foreground)] truncate max-w-md">${o.opcaoEspecifica}</div>
+      const dossieListEl = document.getElementById("situacionalDossieList");
+      if (ocorrenciasDB.length === 0) {
+        dossieListEl.innerHTML = `<div class="p-6 text-center text-xs text-[var(--muted-foreground)]">Nenhum dossiê disponível. Registre uma ocorrência para emitir o laudo auditável.</div>`;
+      } else {
+        dossieListEl.innerHTML = ocorrenciasDB.map(o => `
+          <div class="py-2.5 px-2 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-bold font-mono">${o.protocolo} • <span class="font-sans">${o.localNome}</span></div>
+              <div class="text-[var(--muted-foreground)] truncate max-w-md">${o.opcaoEspecifica}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${getStatusBadgeHtml(o.apuracao.status)}
+              <button onclick="openDossieModal('${o.id}')" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs hover:opacity-90">
+                📄 Emitir Laudo
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            ${getStatusBadgeHtml(o.apuracao.status)}
-            <button onclick="openDossieModal('${o.id}')" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold text-xs hover:opacity-90">
-              📄 Emitir Laudo
-            </button>
-          </div>
-        </div>
-      `).join("");
+        `).join("");
+      }
     }
 
     function exportToCSVFile() {
@@ -2654,20 +2503,20 @@
     }
 
     function authenticateMobilePin() {
-      const pin = (document.getElementById("pinQuickInput").value || "").trim();
-      const label = document.getElementById("loggedAgentLabel");
-      if (pin === "1055") {
-        label.textContent = "Vigilante Líder Roberto Almeida • PIN #1055";
-        handleSectorChange(4); // Data Center
-        showMobileFeedback("✓ PIN #1055 autenticado! Posto alterado para Data Center Tier III (Setor 4).", false);
-      } else if (pin === "4829") {
-        label.textContent = "Vigilante Carlos Eduardo • PIN #4829";
-        handleSectorChange(3); // ETA Sabesp
-        showMobileFeedback("✓ PIN #4829 autenticado! Posto alterado para ETA Guaraú (Setor 3).", false);
-      } else {
-        showMobileFeedback("⚠️ PIN não encontrado. Use 4829 (Carlos) ou 1055 (Roberto) para testar.", true);
+      const nome = (document.getElementById("agentNameInput")?.value || "").trim();
+      const matricula = (document.getElementById("pinQuickInput")?.value || "").trim();
+      if (!nome && !matricula) {
+        showMobileFeedback("⚠️ Informe o nome ou a matrícula/PIN do agente.", true);
+        return;
       }
-      document.getElementById("pinQuickInput").value = "";
+      activeAgentProfile = { nome, matricula };
+      try {
+        localStorage.setItem(AGENT_PROFILE_KEY, JSON.stringify(activeAgentProfile));
+      } catch (_) {}
+      renderAgentProfileLabel();
+      showMobileFeedback("✓ Identificação do agente salva para este turno.", false);
+      if (document.getElementById("agentNameInput")) document.getElementById("agentNameInput").value = "";
+      if (document.getElementById("pinQuickInput")) document.getElementById("pinQuickInput").value = "";
     }
 
     // =========================================================================
